@@ -1,0 +1,553 @@
+body, html {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #000;
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+#game {
+    display: block;
+}
+
+#screen-border {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    border: 2px solid rgba(0, 212, 255, 0.3);
+    box-sizing: border-box;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+#res-label {
+    position: absolute;
+    bottom: 5px;
+    right: 10px;
+    font-size: 10px;
+    color: rgba(0, 212, 255, 0.6);
+    font-family: monospace;
+}
+
+#ui {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(5px);
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+#user-display {
+    font-weight: bold;
+    color: #00d4ff;
+    margin-bottom: 5px;
+}
+
+#auth-trigger {
+    background: none;
+    border: 1px solid #00d4ff;
+    color: #00d4ff;
+    cursor: pointer;
+}
+
+#perf-bar {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid #00d4ff;
+    border-radius: 4px;
+    font-family: monospace;
+    pointer-events: none;
+}
+
+#notification-container {
+    position: absolute;
+    top: 70px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 10000;
+    pointer-events: none;
+}
+
+.notification-toast {
+    background: rgba(15, 15, 25, 0.9);
+    border-left: 4px solid #00d4ff;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 4px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    animation: slideInRight 0.3s ease-out forwards;
+    min-width: 200px;
+    pointer-events: auto;
+}
+
+@keyframes slideInRight {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+#toolbar-wrapper {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    transition: transform 0.3s ease;
+}
+
+#toolbar {
+    background: rgba(20, 20, 20, 0.9);
+    padding: 10px 20px;
+    border-radius: 30px;
+    border: 1px solid #444;
+    display: flex;
+    gap: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+}
+
+.divider {
+    width: 1px;
+    background: #444;
+    margin: 0 5px;
+}
+
+#toolbar button {
+    background: #222;
+    color: white;
+    border: 1px solid #555;
+    padding: 8px 15px;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#toolbar button:hover {
+    background: #00d4ff;
+    color: black;
+}
+
+.tool-window {
+    position: absolute;
+    background: rgba(15, 15, 25, 0.85);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(0, 212, 255, 0.5);
+    border-radius: 8px;
+    padding: 10px;
+    cursor: move;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(0, 212, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 150px;
+    min-height: 100px;
+    user-select: none;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.tool-window:hover {
+    border-color: #00d4ff;
+    box-shadow: 0 0 25px rgba(0, 212, 255, 0.3);
+}
+
+.tool-content::-webkit-scrollbar {
+    width: 5px;
+}
+.tool-content::-webkit-scrollbar-thumb {
+    background: #00d4ff;
+    border-radius: 10px;
+}
+
+.tool-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.4);
+    margin: -10px -10px 10px -10px;
+    padding: 5px 10px;
+    border-bottom: 1px solid #333;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+
+.tool-content button {
+    background: #111;
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    color: #00d4ff;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.tool-content button:hover {
+    background: rgba(0, 212, 255, 0.3);
+}
+
+.tool-content {
+    flex-grow: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+}
+
+.tool-title {
+    font-size: 14px;
+    user-select: none;
+}
+
+.tool-btns button {
+    background: transparent;
+    border: none;
+    color: #00d4ff;
+    cursor: pointer;
+    font-weight: bold;
+    padding: 0 5px;
+    font-size: 16px;
+}
+
+.tool-window.minimized {
+    width: 60px !important;
+    height: 60px !important;
+    min-width: 60px !important;
+    min-height: 60px !important;
+    border-radius: 50%;
+    padding: 0 !important;
+    overflow: hidden;
+    resize: none;
+}
+
+.resizer {
+    width: 16px;
+    height: 16px;
+    background: linear-gradient(135deg, transparent 50%, rgba(0, 212, 255, 0.5) 50%);
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    cursor: nwse-resize;
+    border-bottom-right-radius: 8px;
+}
+
+.tool-window.minimized .tool-content,
+.tool-window.minimized .tool-btns {
+    display: none;
+}
+
+.tool-window.minimized .tool-header {
+    margin: 0;
+    height: 100%;
+    width: 100%;
+    justify-content: center;
+    background: transparent;
+    border: none;
+}
+
+.tool-window.minimized .tool-title {
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.tool-content input, .tool-content textarea {
+    background: rgba(0, 0, 0, 0.5) !important;
+    border: 1px solid #333 !important;
+    border-radius: 4px;
+    padding: 5px;
+    color: #fff;
+    margin: 5px 0;
+    transition: border 0.3s;
+}
+
+.tool-content input:focus {
+    border-color: #00d4ff !important;
+    outline: none;
+}
+
+.tool-window textarea {
+    width: 100%;
+    height: 80px;
+    background: #000;
+    color: #fff;
+    border: 1px solid #333;
+    resize: none;
+}
+
+.tool-window .sketch-pad {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.tool-window input[type="number"] {
+    width: 60px;
+    background: #000;
+    color: #fff;
+    border: 1px solid #333;
+}
+
+.tool-window img {
+    max-width: 200px;
+    display: block;
+    border-radius: 4px;
+}
+
+.tool-window canvas {
+    background: #fff;
+    cursor: crosshair;
+}
+
+.calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+}
+
+.calc-grid button {
+    padding: 10px;
+    background: #333;
+    color: white;
+    border: none;
+}
+
+#auth-modal input {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    background: #222;
+    border: 1px solid #444;
+    color: white;
+}
+
+.close-btn {
+    margin-top: 20px;
+    opacity: 0.6;
+}
+
+#settings,
+#auth-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.settings {
+    text-align: center;
+    border: 2px solid #00d4ff;
+    padding: 40px;
+    border-radius: 15px;
+    background: #111;
+    animation: modalZoom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes modalZoom {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.setting-item {
+    margin: 15px 0;
+}
+
+.quote-text {
+    font-style: italic;
+    color: #00d4ff;
+    padding: 10px;
+}
+
+/* Classroom App UI */
+.classroom-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #f8f9fa;
+    color: #3c4043;
+    border-radius: 4px;
+}
+
+.classroom-nav {
+    display: flex;
+    border-bottom: 1px solid #dadce0;
+    background: #fff;
+    justify-content: center;
+}
+
+.classroom-nav div {
+    padding: 12px 24px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 14px;
+    color: #5f6368;
+    transition: 0.2s;
+}
+
+.classroom-nav div.active {
+    color: #1a73e8;
+    border-bottom: 3px solid #1a73e8;
+}
+
+.classroom-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+.classroom-card {
+    background: #fff;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(60,64,67,0.3);
+}
+
+.classroom-post-form {
+    background: #fff;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border: 1px solid #dadce0;
+}
+
+.classroom-post-form textarea {
+    width: 100% !important;
+    background: #f1f3f4 !important;
+    color: #333 !important;
+    border: 1px solid #ddd !important;
+    height: 60px !important;
+    margin-bottom: 10px !important;
+}
+
+.classroom-post-form input {
+    width: 100% !important;
+    background: #f1f3f4 !important;
+    color: #333 !important;
+    border: 1px solid #ddd !important;
+    margin-bottom: 10px !important;
+}
+
+.class-code-tag {
+    font-family: monospace;
+    background: #e8f0fe;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #1967d2;
+}
+
+.admin-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 5px;
+}
+
+.admin-section {
+    border-top: 1px solid rgba(0, 212, 255, 0.2);
+    padding-top: 10px;
+    margin-top: 5px;
+}
+
+.admin-danger {
+    background: rgba(255, 50, 50, 0.2) !important;
+    border-color: rgba(255, 50, 50, 0.5) !important;
+    color: #ff8888 !important;
+}
+
+.admin-user-list {
+    max-height: 120px;
+    overflow-y: auto;
+    margin: 5px 0;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 4px;
+}
+
+.admin-user-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.game-hub {
+    text-align: center;
+    padding: 10px;
+}
+
+.game-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.game-card {
+    background: rgba(0, 212, 255, 0.1);
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    border-radius: 8px;
+    padding: 20px 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.game-card:hover {
+    background: rgba(0, 212, 255, 0.2);
+    border-color: #00d4ff;
+}
+
+.ai-chat-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 200px;
+}
+
+.ai-messages {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.ai-bubble {
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    max-width: 85%;
+    line-height: 1.4;
+}
+
+.ai-bubble.user {
+    align-self: flex-end;
+    background: rgba(0, 212, 255, 0.2);
+    border: 1px solid rgba(0, 212, 255, 0.5);
+}
+
+.ai-bubble.bot {
+    align-self: flex-start;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
